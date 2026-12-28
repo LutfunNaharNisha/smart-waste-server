@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
-import Category from "../../models/Category";
-import ServiceArea from "../../models/ServiceArea";
-import RecyclingCenter from "../../models/RecyclingCenter";
-import CollectionRequest from "../../models/CollectionRequest";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { badRequest, conflict, notFound } from "../../utils/ApiError";
-import { isObjectId } from "../../utils/helpers";
+import Category from "../../models/Category.js";
+import ServiceArea from "../../models/ServiceArea.js";
+import RecyclingCenter from "../../models/RecyclingCenter.js";
+import CollectionRequest from "../../models/CollectionRequest.js";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { badRequest, conflict, notFound } from "../../utils/ApiError.js";
+import { isObjectId } from "../../utils/helpers.js";
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -32,7 +32,7 @@ categoriesRouter.get(
     let onlyActive = true;
     if (req.query.scope === "all") {
       try {
-        const { resolveUser } = await import("../../middlewares/auth.middleware");
+        const { resolveUser } = await import("../../middlewares/auth.middleware.js");
         const u = await resolveUser(req);
         if (u?.role === "ADMIN") onlyActive = false;
       } catch { /* public */ }
@@ -83,7 +83,7 @@ areasRouter.get("/", asyncHandler(async (req, res) => {
   let onlyActive = true;
   if (req.query.scope === "all") {
     try {
-      const { resolveUser } = await import("../../middlewares/auth.middleware");
+      const { resolveUser } = await import("../../middlewares/auth.middleware.js");
       const u = await resolveUser(req);
       if (u?.role === "ADMIN") onlyActive = false;
     } catch { /* public */ }

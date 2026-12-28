@@ -1,14 +1,14 @@
 import { Router, type Request, type Response } from "express";
 import Stripe from "stripe";
 import { z } from "zod";
-import CollectionRequest from "../../models/CollectionRequest";
-import Payment from "../../models/Payment";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { ApiError, badRequest, forbidden, notFound } from "../../utils/ApiError";
-import { env } from "../../config/env";
-import { isObjectId, notify, pagedResponse, pagination, round2 } from "../../utils/helpers";
+import CollectionRequest from "../../models/CollectionRequest.js";
+import Payment from "../../models/Payment.js";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { ApiError, badRequest, forbidden, notFound } from "../../utils/ApiError.js";
+import { env } from "../../config/env.js";
+import { isObjectId, notify, pagedResponse, pagination, round2 } from "../../utils/helpers.js";
 
 export const stripeConfigured = () => Boolean(env.stripeSecretKey);
 let stripeClient: Stripe | null = null;

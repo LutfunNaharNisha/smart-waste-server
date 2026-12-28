@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { issueBridgeToken } from "../../auth/token";
-import { requireSession } from "../../middlewares/auth.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { env } from "../../config/env";
+import { issueBridgeToken } from "../../auth/token.js";
+import { requireSession } from "../../middlewares/auth.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { env } from "../../config/env.js";
 
 /**
  * Mints the short-lived Bearer JWT used by the frontend for API calls.

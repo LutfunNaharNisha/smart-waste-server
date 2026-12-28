@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
-import { auth } from "../../auth/auth";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { ApiError, conflict, forbidden } from "../../utils/ApiError";
-import { env } from "../../config/env";
-import { findAuthUser, listAuthUsers, updateAuthUser } from "../../utils/helpers";
+import { auth } from "../../auth/auth.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { ApiError, conflict, forbidden } from "../../utils/ApiError.js";
+import { env } from "../../config/env.js";
+import { findAuthUser, listAuthUsers, updateAuthUser } from "../../utils/helpers.js";
 
 /**
  * One-time first-admin bootstrap.

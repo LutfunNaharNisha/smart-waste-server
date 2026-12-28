@@ -1,8 +1,8 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
-import { env, isProd } from "../config/env";
-import { getMongoClient } from "../config/db";
+import { env, isProd } from "../config/env.js";
+import { getMongoClient } from "../config/db.js";
 
 const googleEnabled = Boolean(env.googleClientId && env.googleClientSecret);
 

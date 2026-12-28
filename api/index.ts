@@ -14,7 +14,7 @@ let bootError: { name: string; message: string; stack: string } | null = null;
 export default async function handler(req: unknown, res: unknown) {
   if (!cachedApp && !bootError) {
     try {
-      const mod = (await import("../src/app")) as unknown as { default?: Handler } & Handler;
+      const mod = (await import("../src/app.js")) as unknown as { default?: Handler } & Handler;
       cachedApp = (mod.default || mod) as Handler;
     } catch (e) {
       const err = e as Error;

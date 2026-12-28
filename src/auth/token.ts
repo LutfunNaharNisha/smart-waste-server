@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
-import { env } from "../config/env";
-import { unauthorized } from "../utils/ApiError";
+import { env } from "../config/env.js";
+import { unauthorized } from "../utils/ApiError.js";
 
 export interface BridgeUser {
   id: string;

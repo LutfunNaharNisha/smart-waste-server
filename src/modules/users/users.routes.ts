@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../../auth/auth";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { ApiError, badRequest, conflict, notFound } from "../../utils/ApiError";
-import { findAuthUser, listAuthUsers, updateAuthUser, idVariants, authUserCollection } from "../../utils/helpers";
-import CollectionRequest from "../../models/CollectionRequest";
+import { auth } from "../../auth/auth.js";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { ApiError, badRequest, conflict, notFound } from "../../utils/ApiError.js";
+import { findAuthUser, listAuthUsers, updateAuthUser, idVariants, authUserCollection } from "../../utils/helpers.js";
+import CollectionRequest from "../../models/CollectionRequest.js";
 
 export const usersRouter = Router();
 

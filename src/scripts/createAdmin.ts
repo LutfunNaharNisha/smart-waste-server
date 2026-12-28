@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { auth } from "../auth/auth";
-import { connectDb, ensureMongoClient } from "../config/db";
-import { env } from "../config/env";
-import { findAuthUser, updateAuthUser } from "../utils/helpers";
+import { auth } from "../auth/auth.js";
+import { connectDb, ensureMongoClient } from "../config/db.js";
+import { env } from "../config/env.js";
+import { findAuthUser, updateAuthUser } from "../utils/helpers.js";
 
 /**
  * Creates (or promotes) the first ADMIN account.

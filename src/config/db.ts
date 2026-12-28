@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { MongoClient } from "mongodb";
 import dns from "node:dns";
-import { env } from "./env";
+import { env } from "./env.js";
 
 // Optional DNS override for networks whose resolver refuses MongoDB SRV queries
 // (symptom: `querySrv ECONNREFUSED _mongodb._tcp.<cluster>...`). Local dev only —

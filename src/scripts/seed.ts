@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { connectDb } from "../config/db";
-import Category from "../models/Category";
-import ServiceArea from "../models/ServiceArea";
-import RecyclingCenter from "../models/RecyclingCenter";
+import { connectDb } from "../config/db.js";
+import Category from "../models/Category.js";
+import ServiceArea from "../models/ServiceArea.js";
+import RecyclingCenter from "../models/RecyclingCenter.js";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 

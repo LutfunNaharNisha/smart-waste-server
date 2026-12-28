@@ -1,9 +1,9 @@
 import { Router } from "express";
-import CollectionRequest from "../../models/CollectionRequest";
-import Payment from "../../models/Payment";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { listAuthUsers } from "../../utils/helpers";
+import CollectionRequest from "../../models/CollectionRequest.js";
+import Payment from "../../models/Payment.js";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { listAuthUsers } from "../../utils/helpers.js";
 
 export const dashboardRouter = Router();
 dashboardRouter.use(requireAuth);

@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
-import { auth } from "../auth/auth";
-import { verifyBridgeToken, type BridgeUser } from "../auth/token";
-import { forbidden, unauthorized } from "../utils/ApiError";
-import { asyncHandler } from "../utils/asyncHandler";
-import { findAuthUser } from "../utils/helpers";
+import { auth } from "../auth/auth.js";
+import { verifyBridgeToken, type BridgeUser } from "../auth/token.js";
+import { forbidden, unauthorized } from "../utils/ApiError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { findAuthUser } from "../utils/helpers.js";
 
 function normalizeSessionUser(u: Record<string, unknown>): BridgeUser {
   return {

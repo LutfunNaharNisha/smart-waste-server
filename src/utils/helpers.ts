@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { ObjectId } from "mongodb";
-import CollectionRequest from "../models/CollectionRequest";
-import Notification from "../models/Notification";
+import CollectionRequest from "../models/CollectionRequest.js";
+import Notification from "../models/Notification.js";
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -49,7 +49,7 @@ export function idVariants(id: string): unknown[] {
 }
 
 export async function authUserCollection() {
-  const { connectDb } = await import("../config/db");
+  const { connectDb } = await import("../config/db.js");
   await connectDb();
   return mongoose.connection.collection("user");
 }

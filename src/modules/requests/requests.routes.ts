@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
-import Category from "../../models/Category";
-import ServiceArea from "../../models/ServiceArea";
-import RecyclingCenter from "../../models/RecyclingCenter";
-import CollectionRequest from "../../models/CollectionRequest";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { ApiError, badRequest, forbidden, notFound } from "../../utils/ApiError";
-import { findAuthUser, generateRequestNumber, isObjectId, notify, notifyAdmins, pagedResponse, pagination, round2 } from "../../utils/helpers";
+import Category from "../../models/Category.js";
+import ServiceArea from "../../models/ServiceArea.js";
+import RecyclingCenter from "../../models/RecyclingCenter.js";
+import CollectionRequest from "../../models/CollectionRequest.js";
+import { requireAuth, requireRole } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { ApiError, badRequest, forbidden, notFound } from "../../utils/ApiError.js";
+import { findAuthUser, generateRequestNumber, isObjectId, notify, notifyAdmins, pagedResponse, pagination, round2 } from "../../utils/helpers.js";
 
 export const requestsRouter = Router();
 requestsRouter.use(requireAuth);

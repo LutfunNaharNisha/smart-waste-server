@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { ApiError, badRequest } from "../../utils/ApiError";
-import { env } from "../../config/env";
-import { rateLimit } from "../../middlewares/error.middleware";
+import { requireAuth } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { ApiError, badRequest } from "../../utils/ApiError.js";
+import { env } from "../../config/env.js";
+import { rateLimit } from "../../middlewares/error.middleware.js";
 
 const schema = z.object({
   // base64 string, with or without a data: URL prefix

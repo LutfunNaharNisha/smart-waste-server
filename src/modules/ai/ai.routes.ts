@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { z } from "zod";
-import { optionalAuth } from "../../middlewares/auth.middleware";
-import { validate } from "../../middlewares/validate.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { env } from "../../config/env";
-import { rateLimit } from "../../middlewares/error.middleware";
+import { optionalAuth } from "../../middlewares/auth.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { env } from "../../config/env.js";
+import { rateLimit } from "../../middlewares/error.middleware.js";
 
 const SYSTEM = `You are Eco, the friendly waste-management assistant for EcoCycle, a smart waste collection & recycling platform.
 Help users with: waste categories (plastic, paper, glass, metal, e-waste, organic and what this platform accepts),

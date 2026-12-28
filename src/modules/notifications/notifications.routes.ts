@@ -1,8 +1,8 @@
 import { Router } from "express";
-import Notification from "../../models/Notification";
-import { requireAuth } from "../../middlewares/auth.middleware";
-import { asyncHandler } from "../../utils/asyncHandler";
-import { notFound } from "../../utils/ApiError";
+import Notification from "../../models/Notification.js";
+import { requireAuth } from "../../middlewares/auth.middleware.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { notFound } from "../../utils/ApiError.js";
 
 export const notificationsRouter = Router();
 notificationsRouter.use(requireAuth);

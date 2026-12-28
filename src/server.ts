@@ -1,6 +1,8 @@
-import app from "./app";
-import { connectDb } from "./config/db";
-import { env } from "./config/env";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import app from "./app.js";
+import { connectDb } from "./config/db.js";
+import { env } from "./config/env.js";
 
 // Local / long-running servers only. On Vercel the function handler (api/index.ts) is used.
 async function main() {
@@ -16,7 +18,8 @@ async function main() {
   });
 }
 
-if (require.main === module) {
+const isMainModule = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMainModule) {
   void main();
 }
 

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { ApiError } from "../utils/ApiError";
-import { env } from "../config/env";
+import { ApiError } from "../utils/ApiError.js";
+import { env } from "../config/env.js";
 
 export function notFoundApi(_req: Request, res: Response) {
   res.status(404).json({ success: false, message: "API route not found" });

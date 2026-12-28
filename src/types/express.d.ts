@@ -1,4 +1,4 @@
-import type { BridgeUser } from "../auth/token";
+import type { BridgeUser } from "../auth/token.js";
 
 declare global {
   namespace Express {
