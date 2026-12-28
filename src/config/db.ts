@@ -1,0 +1,86 @@
+import mongoose from "mongoose";
+import { MongoClient } from "mongodb";
+import dns from "node:dns";
+import { env } from "./env";
+
+// Optional DNS override for networks whose resolver refuses MongoDB SRV queries
+// (symptom: `querySrv ECONNREFUSED _mongodb._tcp.<cluster>...`). Unset in production/Vercel.
+if (env.mongoDnsServers.length) {
+  try {
+    dns.setServers(env.mongoDnsServers);
+  } catch {
+    console.warn("[db] Could not apply MONGODB_DNS_SERVERS — continuing with the system resolver.");
+  }
+}
+
+// Shared native client (used by Better Auth MongoDB adapter). Cached for serverless reuse.
+let mongoClientPromise: Promise<MongoClient> | null = null;
+
+/** Fail fast with an actionable message instead of a cryptic DNS/connection error. */
+export function assertMongoUriConfigured(): string {
+  if (!env.mongoUri) {
+    throw new Error(
+      "MONGODB_URI is not set. Copy .env.example to .env and paste your MongoDB Atlas connection string (Atlas → your cluster → Connect → Drivers)."
+    );
+  }
+  if (/[<>]/.test(env.mongoUri)) {
+    throw new Error(
+      "MONGODB_URI still contains a placeholder such as <cluster> or <password>. Replace the whole host segment — everything between '@' and the '/' before the database name — with your real Atlas cluster host, e.g. cluster0.abc12.mongodb.net (Atlas → your cluster → Connect → Drivers shows the full string)."
+    );
+  }
+  try {
+    // eslint-disable-next-line no-new
+    new URL(env.mongoUri);
+  } catch {
+    throw new Error("MONGODB_URI is not a valid connection string. Expected something like mongodb+srv://<user>:<password>@<cluster-host>/smart-waste?retryWrites=true&w=majority");
+  }
+  return env.mongoUri;
+}
+
+export function getMongoClient(): MongoClient {
+  if (!globalThis.__ecoMongoClient) {
+    const uri = assertMongoUriConfigured();
+    globalThis.__ecoMongoClient = new MongoClient(uri, {
+      maxPoolSize: 10,
+      minPoolSize: 0,
+    });
+  }
+  return globalThis.__ecoMongoClient;
+}
+
+export async function ensureMongoClient(): Promise<MongoClient> {
+  const client = getMongoClient();
+  await client.connect();
+  return client;
+}
+
+// Mongoose (app data) — cached connection promise across warm serverless invocations.
+let mongoosePromise: Promise<typeof mongoose> | null = null;
+
+export async function connectDb(): Promise<void> {
+  if (!env.mongoUri) {
+    if (env.isProd) console.error("[db] MONGODB_URI is not set — API will fail until it is configured.");
+    return;
+  }
+  assertMongoUriConfigured();
+  if (mongoose.connection.readyState === 1) return;
+  if (!mongoosePromise) {
+    mongoosePromise = mongoose.connect(env.mongoUri, {
+      dbName: env.mongoDbName,
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 15000,
+    });
+  }
+  try {
+    await mongoosePromise;
+  } catch (e) {
+    mongoosePromise = null;
+    throw e;
+  }
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __ecoMongoClient: MongoClient | undefined;
+}
