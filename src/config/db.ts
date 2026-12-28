@@ -4,8 +4,9 @@ import dns from "node:dns";
 import { env } from "./env";
 
 // Optional DNS override for networks whose resolver refuses MongoDB SRV queries
-// (symptom: `querySrv ECONNREFUSED _mongodb._tcp.<cluster>...`). Unset in production/Vercel.
-if (env.mongoDnsServers.length) {
+// (symptom: `querySrv ECONNREFUSED _mongodb._tcp.<cluster>...`). Local dev only —
+// never applied on Vercel, whose resolver handles SRV correctly.
+if (env.mongoDnsServers.length && !process.env.VERCEL) {
   try {
     dns.setServers(env.mongoDnsServers);
   } catch {
@@ -39,7 +40,16 @@ export function assertMongoUriConfigured(): string {
 
 export function getMongoClient(): MongoClient {
   if (!globalThis.__ecoMongoClient) {
-    const uri = assertMongoUriConfigured();
+    let uri: string;
+    try {
+      uri = assertMongoUriConfigured();
+    } catch (e) {
+      // Never crash function startup (which would 500 even / and /api/health).
+      // Fall back to a dummy client; real connections fail cleanly via
+      // ensureMongoClient's assertion until MONGODB_URI is fixed in env vars.
+      console.error(`[db] ${(e as Error).message} Using a placeholder client so the API can still start.`);
+      uri = "mongodb://127.0.0.1:27017/smart-waste";
+    }
     globalThis.__ecoMongoClient = new MongoClient(uri, {
       maxPoolSize: 10,
       minPoolSize: 0,
@@ -49,6 +59,7 @@ export function getMongoClient(): MongoClient {
 }
 
 export async function ensureMongoClient(): Promise<MongoClient> {
+  assertMongoUriConfigured();
   const client = getMongoClient();
   await client.connect();
   return client;

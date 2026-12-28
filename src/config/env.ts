@@ -45,7 +45,7 @@ export const env = {
   stripeCurrency: (process.env.STRIPE_CURRENCY || "bdt").toLowerCase(),
 
   geminiApiKey: process.env.GEMINI_API_KEY || "",
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.0-flash",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
 
   imagebbApiKey: process.env.IMAGEBB_API_KEY || process.env.NEXT_PUBLIC_IMAGEBB_API_KEY || "",
 
