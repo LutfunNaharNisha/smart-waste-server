@@ -55,22 +55,31 @@ aiRouter.post("/chat", optionalAuth, rateLimit(30, 60_000), validate(chatSchema)
       })).filter((c) => c.parts[0].text),
       { role: "user", parts: [{ text: message }] },
     ];
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.geminiModel)}:generateContent`;
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.geminiApiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents,
-        generationConfig: { temperature: 0.6, maxOutputTokens: 700 },
-      }),
+    const payload = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents,
+      generationConfig: { temperature: 0.6, maxOutputTokens: 700 },
     });
-    if (!upstream.ok) throw new Error(`Gemini API ${upstream.status}`);
-    const json = (await upstream.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const reply = json.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim();
-    if (!reply) throw new Error("Empty Gemini response");
+    // Older configured models (e.g. gemini-2.0-flash) may be retired — walk a small
+    // fallback chain before giving up to the local guide.
+    const models = Array.from(new Set([env.geminiModel, "gemini-2.5-flash", "gemini-2.0-flash"]));
+    let reply = "";
+    for (const model of models) {
+      try {
+        const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.geminiApiKey },
+          body: payload,
+        });
+        if (!upstream.ok) continue;
+        const json = (await upstream.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim();
+        if (text) { reply = text; break; }
+      } catch { /* try next model */ }
+    }
+    if (!reply) throw new Error("Gemini request failed for all configured models");
     res.json({ success: true, data: { reply, source: "gemini" } });
   } catch (e) {
     console.error("[ai]", e);
