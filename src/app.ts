@@ -58,8 +58,12 @@ app.use(express.json({ limit: "12mb" }));
 app.use(express.urlencoded({ extended: true, limit: "12mb" }));
 
 // ── Health ────────────────────────────────────────────────────────────────────
-app.get("/api/health", (_req, res) => {
-  if (mongoose.connection.readyState !== 1) void connectDb().catch(() => undefined);
+app.get("/api/health", async (_req, res) => {
+  // Await one connection attempt so the response can report the real outcome
+  // (serverless instances are short-lived; fire-and-forget state would be lost).
+  if (mongoose.connection.readyState !== 1) {
+    try { await connectDb(); } catch { /* reported via databaseError below */ }
+  }
   res.json({
     success: true,
     service: "ecocycle-api",
