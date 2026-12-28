@@ -1,0 +1,106 @@
+import express from "express";
+import cors from "cors";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./auth/auth";
+import { connectDb, ensureMongoClient } from "./config/db";
+import { env, isVercelPreviewOrigin } from "./config/env";
+import { errorHandler, notFoundApi } from "./middlewares/error.middleware";
+import { categoriesRouter, areasRouter, centersRouter } from "./modules/catalog/catalog.routes";
+import { requestsRouter } from "./modules/requests/requests.routes";
+import { paymentsRouter, stripeWebhookHandler } from "./modules/payments/payments.routes";
+import { usersRouter } from "./modules/users/users.routes";
+import { notificationsRouter } from "./modules/notifications/notifications.routes";
+import { dashboardRouter } from "./modules/dashboard/dashboard.routes";
+import { aiRouter } from "./modules/ai/ai.routes";
+import { uploadsRouter } from "./modules/uploads/uploads.routes";
+import { sessionRouter } from "./modules/session/session.routes";
+import { setupRouter } from "./modules/setup/setup.routes";
+import mongoose from "mongoose";
+
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+// ── CORS: exact configured frontend origin(s), localhost, and any *.vercel.app
+// preview deployment. Never "*" with credentials. ─────────────────────────────
+const allowedOrigins = new Set([
+  env.clientUrl,
+  ...env.trustedOrigins.filter((o) => o.startsWith("http") && !o.includes("*")),
+]);
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true); // curl / server-to-server / same-origin proxy
+      if (allowedOrigins.has(origin) || isVercelPreviewOrigin(origin)) return cb(null, true);
+      return cb(null, false);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+// ── Better Auth must be mounted BEFORE express.json() (it reads the raw body). ──
+app.all("/api/auth/*", async (req, res, next) => {
+  try {
+    await ensureMongoClient();
+    await connectDb();
+    return toNodeHandler(auth)(req, res);
+  } catch (e) {
+    return next(e);
+  }
+});
+
+// ── Stripe webhook needs the raw body for signature verification. ─────────────
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhookHandler);
+
+app.use(express.json({ limit: "12mb" }));
+app.use(express.urlencoded({ extended: true, limit: "12mb" }));
+
+// ── Health ────────────────────────────────────────────────────────────────────
+app.get("/api/health", (_req, res) => {
+  res.json({
+    success: true,
+    service: "ecocycle-api",
+    status: "ok",
+    database: mongoose.connection.readyState === 1 ? "connected" : "connecting",
+    authBaseUrlConfigured: Boolean(env.authUrl || env.clientUrl),
+    googleEnabled: Boolean(env.googleClientId && env.googleClientSecret),
+    paymentsConfigured: Boolean(env.stripeSecretKey),
+    aiConfigured: Boolean(env.geminiApiKey),
+    imageUploadConfigured: Boolean(env.imagebbApiKey),
+    timestamp: new Date().toISOString(),
+  });
+});
+app.get("/", (_req, res) => {
+  res.json({ success: true, service: "EcoCycle API", health: "/api/health" });
+});
+
+// ── Ensure DB connection for app routes (serverless-friendly, cached) ────────
+app.use("/api", async (_req, _res, next) => {
+  try {
+    await connectDb();
+    next();
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ── Routes ────────────────────────────────────────────────────────────────────
+app.use("/api/session", sessionRouter); // Bearer-token bridge (cookie session -> JWT)
+app.use("/api/setup", setupRouter);
+app.use("/api/categories", categoriesRouter);
+app.use("/api/areas", areasRouter);
+app.use("/api/recycling-centers", centersRouter);
+app.use("/api/requests", requestsRouter);
+app.use("/api/payments", paymentsRouter);
+app.use("/api/users", usersRouter);
+app.use("/api/notifications", notificationsRouter);
+app.use("/api/dashboard", dashboardRouter);
+app.use("/api/ai", aiRouter);
+app.use("/api/uploads", uploadsRouter);
+
+app.use("/api/*", notFoundApi);
+app.use(errorHandler);
+
+export default app;
