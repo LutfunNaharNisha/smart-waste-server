@@ -73,26 +73,22 @@ export function getLastDbError(): string | null {
 }
 
 export async function connectDb(): Promise<void> {
-  if (!env.mongoUri) {
-    if (env.isProd) console.error("[db] MONGODB_URI is not set — API will fail until it is configured.");
-    return;
-  }
-  assertMongoUriConfigured();
   if (mongoose.connection.readyState === 1) return;
-  if (!mongoosePromise) {
-    mongoosePromise = mongoose.connect(env.mongoUri, {
-      dbName: env.mongoDbName,
-      maxPoolSize: 10,
-      minPoolSize: 0,
-      serverSelectionTimeoutMS: 15000,
-    });
-  }
   try {
+    const uri = assertMongoUriConfigured();
+    if (!mongoosePromise) {
+      mongoosePromise = mongoose.connect(uri, {
+        dbName: env.mongoDbName,
+        maxPoolSize: 10,
+        minPoolSize: 0,
+        serverSelectionTimeoutMS: 15000,
+      });
+    }
     await mongoosePromise;
     lastDbError = null;
   } catch (e) {
     mongoosePromise = null;
-    lastDbError = (e as Error)?.message?.slice(0, 400) || String(e).slice(0, 400);
+    lastDbError = (e as Error)?.message?.slice(0, 500) || String(e).slice(0, 500);
     console.error("[db] connection failed:", lastDbError);
     throw e;
   }

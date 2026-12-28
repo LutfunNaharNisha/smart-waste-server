@@ -71,6 +71,19 @@ app.get("/api/health", async (_req, res) => {
     database:
       mongoose.connection.readyState === 1 ? "connected" : getLastDbError() ? "error" : "connecting",
     ...(mongoose.connection.readyState === 1 ? {} : { databaseError: getLastDbError() }),
+    env: {
+      // Presence only (never values) so misconfiguration is diagnosable from outside.
+      MONGODB_URI: Boolean(process.env.MONGODB_URI),
+      BETTER_AUTH_SECRET: Boolean(process.env.BETTER_AUTH_SECRET),
+      BETTER_AUTH_URL: Boolean(process.env.BETTER_AUTH_URL),
+      CLIENT_URL: Boolean(process.env.CLIENT_URL),
+      FRONTEND_URL: Boolean(process.env.FRONTEND_URL),
+      STRIPE_SECRET_KEY: Boolean(process.env.STRIPE_SECRET_KEY),
+      GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY),
+      IMAGEBB_API_KEY: Boolean(process.env.IMAGEBB_API_KEY),
+      GOOGLE_CLIENT_ID: Boolean(process.env.GOOGLE_CLIENT_ID),
+      NODE_ENV: process.env.NODE_ENV || null,
+    },
     authBaseUrlConfigured: Boolean(env.authUrl || env.clientUrl),
     googleEnabled: Boolean(env.googleClientId && env.googleClientSecret),
     paymentsConfigured: Boolean(env.stripeSecretKey),
