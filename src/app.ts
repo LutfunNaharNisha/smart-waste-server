@@ -74,7 +74,11 @@ app.get("/api/health", async (_req, res) => {
     env: {
       // Presence only (never values) so misconfiguration is diagnosable from outside.
       MONGODB_URI: Boolean(process.env.MONGODB_URI),
+      MONGODB_URL: Boolean(process.env.MONGODB_URL),
+      MONGO_URI: Boolean(process.env.MONGO_URI),
       BETTER_AUTH_SECRET: Boolean(process.env.BETTER_AUTH_SECRET),
+      BETTERAUTH_SECRET: Boolean(process.env.BETTERAUTH_SECRET),
+      AUTH_SECRET: Boolean(process.env.AUTH_SECRET),
       BETTER_AUTH_URL: Boolean(process.env.BETTER_AUTH_URL),
       CLIENT_URL: Boolean(process.env.CLIENT_URL),
       FRONTEND_URL: Boolean(process.env.FRONTEND_URL),
