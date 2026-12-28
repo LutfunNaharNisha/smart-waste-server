@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth/auth.js";
-import { connectDb, ensureMongoClient } from "./config/db.js";
+import { connectDb, ensureMongoClient, getLastDbError } from "./config/db.js";
 import { env, isVercelPreviewOrigin } from "./config/env.js";
 import { errorHandler, notFoundApi } from "./middlewares/error.middleware.js";
 import { categoriesRouter, areasRouter, centersRouter } from "./modules/catalog/catalog.routes.js";
@@ -59,11 +59,14 @@ app.use(express.urlencoded({ extended: true, limit: "12mb" }));
 
 // ── Health ────────────────────────────────────────────────────────────────────
 app.get("/api/health", (_req, res) => {
+  if (mongoose.connection.readyState !== 1) void connectDb().catch(() => undefined);
   res.json({
     success: true,
     service: "ecocycle-api",
     status: "ok",
-    database: mongoose.connection.readyState === 1 ? "connected" : "connecting",
+    database:
+      mongoose.connection.readyState === 1 ? "connected" : getLastDbError() ? "error" : "connecting",
+    ...(mongoose.connection.readyState === 1 ? {} : { databaseError: getLastDbError() }),
     authBaseUrlConfigured: Boolean(env.authUrl || env.clientUrl),
     googleEnabled: Boolean(env.googleClientId && env.googleClientSecret),
     paymentsConfigured: Boolean(env.stripeSecretKey),

@@ -67,6 +67,10 @@ export async function ensureMongoClient(): Promise<MongoClient> {
 
 // Mongoose (app data) — cached connection promise across warm serverless invocations.
 let mongoosePromise: Promise<typeof mongoose> | null = null;
+let lastDbError: string | null = null;
+export function getLastDbError(): string | null {
+  return lastDbError;
+}
 
 export async function connectDb(): Promise<void> {
   if (!env.mongoUri) {
@@ -85,8 +89,11 @@ export async function connectDb(): Promise<void> {
   }
   try {
     await mongoosePromise;
+    lastDbError = null;
   } catch (e) {
     mongoosePromise = null;
+    lastDbError = (e as Error)?.message?.slice(0, 400) || String(e).slice(0, 400);
+    console.error("[db] connection failed:", lastDbError);
     throw e;
   }
 }
