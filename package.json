@@ -2,6 +2,7 @@
   "name": "smart-waste-server",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Smart Waste Collection & Recycling Platform - Express backend with Better Auth, MongoDB, Stripe and Gemini",
   "main": "dist/src/server.js",
   "scripts": {
@@ -34,6 +35,6 @@
     "node": ">=20"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild": true
   }
 }
